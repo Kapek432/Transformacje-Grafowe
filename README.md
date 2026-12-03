@@ -1,8 +1,8 @@
 # DPO w transformacjach grafowych
 
-Program wykonuje jeden krok Double Pushout (DPO) na skończonym grafie skierowanym. Reguła składa się z trzech osobnych grafów L ← K → R i dwóch morfizmów `l: K → L` oraz `r: K → R`. W UI można narysować grafy i wybrać automatycznie znalezione dopasowanie `m: L → G`; CLI przyjmuje dopasowanie zapisane w JSON-ie. Pętle i krawędzie równoległe są dozwolone.
+Program wykonuje transformacje Double Pushout (DPO) na skończonych grafach skierowanych. W UI można łączyć kolejne kroki, używając wyniku poprzedniej transformacji jako wejścia następnej. CLI wykonuje pojedynczy krok dla dopasowania zapisanego w JSON-ie. Reguła składa się z trzech osobnych grafów L ← K → R i dwóch morfizmów `l: K → L` oraz `r: K → R`. Pętle i krawędzie równoległe są dozwolone.
 
-Każdy węzeł jest obiektem z obowiązkowymi polami `id` i `label`. Id identyfikuje element w danym grafie, a etykieta jest tekstem na rysunku. Różne węzły mogą mieć takie same etykiety. Dopasowanie zależy od struktury i kierunków krawędzi; etykiety nie są porównywane. Program nie implementuje wildcardów.
+Każdy węzeł ma unikalne `id` w obrębie grafu oraz etykietę `label`, którą mogą współdzielić różne węzły. Domyślnie dopasowanie zależy od struktury i kierunków krawędzi. W wybranej regule można dodatkowo wymagać zgodności etykiet w L i G.
 
 ## Uruchomienie
 
@@ -22,7 +22,7 @@ Kod wyjścia `0` oznacza wykonaną transformację, `3` odrzucenie reguły z zapi
 Pierwsze uruchomienie wymaga zbudowania frontendu (Node 20.19+ lub 22.12+):
 
 ```sh
-cd frontend && npm install && npm run build && cd ..
+cd frontend && npm ci && npm run build && cd ..
 uv run dpo-ui
 ```
 
@@ -39,7 +39,14 @@ Zakładka „Transformacja” wyszukuje wszystkie injektywne dopasowania L w G (
 3. „Ustaw według id” nadpisuje tylko wybrany morfizm, np. przypisuje K[a] do L[a]. Używaj go, gdy te same id istnieją po obu stronach. Nie tworzy grafów ani nie dopasowuje elementów według etykiety; przy różnych id wybierz obrazy ręcznie.
 4. Po usunięciu błędów przejdź do „Transformacja” i wybierz dopasowanie. Najedź na pozycję, aby zobaczyć jego obraz w G. Każda pozycja jest osobnym morfizmem, więc symetria może dawać kilka dopasowań tego samego fragmentu.
 5. Wybierz „Krok po kroku”, aby zobaczyć dopasowanie, przypomnienie K, usunięcie, graf D i dodanie nowych elementów. Panel K pojawia się tylko w drugim kroku. „Zapisz” zachowuje przykład, a „Pobierz wynik” eksportuje wybraną transformację lub jej odrzucenie.
-6. Kliknij „Użyj H jako następnego G”, aby przejść do kolejnego zastosowania. Program zachowa regułę i wyszuka dopasowania w nowym G. Pole „Wczytaj tylko regułę” pozwala podmienić produkcję bez zmiany bieżącego grafu.
+
+### Kilka transformacji na tym samym grafie
+
+1. Wybierz dopasowanie, żeby zobaczyć podgląd wyniku H. Graf wejściowy G pozostaje na tym etapie dostępny do porównania.
+2. Kliknij **„Użyj H jako następnego G”**, aby zatwierdzić wynik jako wejście następnego kroku. Program wyszuka dopasowania bieżącej reguły w nowym grafie. Jeśli znajdzie tylko jedno dopasowanie i można je zastosować, od razu pokaże jego wynik.
+3. Aby zastosować inną produkcję do bieżącego grafu, wybierz ją z pola **„Wczytaj tylko regułę…”** w zakładce „Transformacja”. Selektor przykładów w górnym pasku wczytuje cały przykład, razem z jego grafem G.
+
+Jeśli po przejściu dalej pojawia się „Brak dopasowań”, bieżącej reguły nie da się już zastosować. Możesz wtedy zakończyć pracę na aktualnym G albo wczytać następną produkcję, jak w ćwiczeniu 1.
 
 Praca nad frontendem z automatycznym przeładowaniem: `uv run dpo-ui --no-browser` w jednym terminalu i `npm run dev` w `frontend/` w drugim.
 
@@ -53,7 +60,7 @@ Jawny podgląd reguły L ← K → R, z zachowaną krawędzią w K:
 
 ![Lewa strona L, zachowany interfejs K i prawa strona R](assets/screenshots/rule-interface.jpg)
 
-Transformacja przykładu `slide8`: dopasowanie, elementy usuwane i dodane oraz grafy G, D i H:
+Druga transformacja w ćwiczeniu 1. Po lewej jest wynik pierwszego kroku użyty jako G. Po prawej H ma już postać `S → B → A → B → A`.
 
 ![Grafy G, D i H po zastosowaniu reguły](assets/screenshots/transformation.jpg)
 
@@ -77,6 +84,11 @@ uv run python dpo.py examples/k_path_branch_rejected.json --output-dir wynik/odr
 ```
 
 Druga komenda zapisuje odrzucenie z `edge_id: "old-sink"` i zwraca kod wyjścia `3`.
+
+### Ćwiczenia z zajęć
+
+- **Ćwiczenie 1: naprzemienna ścieżka.** Zacznij od [czterech A](examples/exercise1_even.json) albo [pięciu A](examples/exercise1_odd.json). Pierwsza produkcja zamienia tylko pierwsze `A` na `B`. Po przeniesieniu H do G wczytaj tylko regułę [exercise1_next](examples/exercise1_next.json), aby zamienić kolejne `A` na nieparzystej pozycji. Dla pięciu `A` użyj na końcu [exercise1_odd_finish](examples/exercise1_odd_finish.json). Wyniki to odpowiednio `S → B → A → B → A` oraz `S → B → A → B → A → B`. [Instrukcja krok po kroku](PRZYKLADY.md#ćwiczenie-1---parzysta-i-nieparzysta-liczba-a).
+- **Ćwiczenie 2: usuwanie węzłów w DPO.** [exercise2_remove_rs4](examples/exercise2_remove_rs4.json) usuwa `RS_4` i obie wchodzące do niego krawędzie. [exercise2_bypass_rs3](examples/exercise2_bypass_rs3.json) usuwa `RS_3` wraz z trzema krawędziami i dodaje `RS_2 → RS_4`. Oba warianty zaczynają od tego samego grafu źródłowego. [Opis reguł i grafów K](PRZYKLADY.md#ćwiczenie-2---usuwanie-węzłów-w-dpo).
 
 ## Przypadki brzegowe
 
@@ -120,6 +132,7 @@ Wymagania:
 | graf (`graph`, `L`, `K`, `R`) | `nodes`: obiekty z unikalnym, niepustym `id` i tekstowym `label`; `edges`: unikalne `id`, a `source`/`target` wskazują id istniejących węzłów |
 | `rule.K` | osobny graf; nie jest wyznaczany przez przecięcie L i R |
 | `rule.l`, `rule.r` | totalne, injektywne odwzorowania węzłów i krawędzi z K do odpowiednio L i R; zachowują źródła i cele krawędzi |
+| `rule.match_labels` | opcjonalne pole logiczne; `true` wymaga równych etykiet sparowanych węzłów w L i G, domyślnie `false` |
 | `match.nodes` / `match.edges` | dokładnie wszystkie id z `L`, wartości różne i istniejące w `G`; dopasowanie krawędzi zachowuje źródło i cel |
 
 Wszystkie przykłady zawierają jawne morfizmy `l` i `r`. Graf K jest definiowany niezależnie i nie jest wyznaczany z L ani R.
