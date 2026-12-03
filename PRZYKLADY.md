@@ -4,7 +4,7 @@ Poprawne przykłady z `examples/` są dostępne z listy w UI. Osobny, celowo bł
 
 L, K i R są niezależnymi grafami z jawnymi morfizmami l: K → L oraz r: K → R. K opisuje zachowywany fragment, usuwamy elementy L spoza l(K), a dodajemy elementy R spoza r(K). Id wynikowych elementów zachowanych pochodzą z G; id nowych elementów mogą dostać sufiks przy kolizji nazw.
 
-Przykład `slide8` nawiązuje do materiałów „SPO I DPO”; `slide8_rejected` jest jego wariantem. Pozostałe przykłady są autorskimi scenariuszami testowymi.
+Przykład `slide8` nawiązuje do materiałów „SPO I DPO”; `slide8_rejected` jest jego wariantem. Przykłady `exercise1_*` przedstawiają ćwiczenie 1 ze zdjęcia z zajęć. Pozostałe przykłady są autorskimi scenariuszami testowymi.
 
 Uruchomienie przykładu przez CLI: `uv run python dpo.py examples/<nazwa>.json --output-dir wynik/<nazwa>`. Kod wyjścia: `0` dla zastosowania, `3` dla odrzucenia, `1` dla błędu wejścia. Wyjątek `cycle_no_match` opisano osobno.
 
@@ -55,6 +55,13 @@ K jest pusty, chociaż w L i R występuje to samo id `x`. Węzeł G zostaje usun
 - Usuwane węzły: `x`. Usuwane krawędzie: brak.
 - Nowe węzły: `x_1`. Nowe krawędzie: brak.
 - Wynik: zastosowanie (`applied`). D: węzły - 0, krawędzie - 0. H: węzły - 1, krawędzie - 0.
+
+## Ćwiczenie 1 - parzysta i nieparzysta liczba A
+
+W obu przykładach L obejmuje całą ścieżkę wejściową. K zachowuje `S` oraz drugie i czwarte `A`. Jedno zastosowanie reguły zastępuje `A` na nieparzystych pozycjach nowymi węzłami `B` i odtwarza krawędzie ścieżki.
+
+- [exercise1_even](examples/exercise1_even.json) ma cztery węzły `A` na wejściu. `S → A → A → A → A` daje `S → B → A → B → A`.
+- [exercise1_odd](examples/exercise1_odd.json) ma pięć węzłów `A` na wejściu. `S → A → A → A → A → A` daje `S → B → A → B → A → B`.
 
 ## [explicit_morphisms](examples/explicit_morphisms.json)
 

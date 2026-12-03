@@ -22,6 +22,8 @@ EXPECTED_EXAMPLES = [
     "edge_parallel_delete",
     "edge_parallel_delete_rejected",
     "empty_interface_replace",
+    "exercise1_even",
+    "exercise1_odd",
     "explicit_morphisms",
     "k_cycle_attachment",
     "k_disconnected_bridge",

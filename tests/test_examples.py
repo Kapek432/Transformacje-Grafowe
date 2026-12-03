@@ -25,6 +25,8 @@ EXPECTED_SEARCH = [
     ("edge_loop_delete_rejected", 1, 0),
     ("edge_parallel_delete", 2, 2),
     ("edge_parallel_delete_rejected", 2, 0),
+    ("exercise1_even", 1, 1),
+    ("exercise1_odd", 1, 1),
     ("k_cycle_attachment", 2, 1),
     ("k_disconnected_bridge", 8, 8),
     ("k_loop_preserved", 1, 1),
@@ -45,6 +47,36 @@ def _load(name: str) -> dict[str, Any]:
 
 def _edges(graph: dict[str, Any]) -> dict[str, tuple[str, str]]:
     return {edge["id"]: (edge["source"], edge["target"]) for edge in graph["edges"]}
+
+
+@pytest.mark.parametrize(
+    ("parity", "expected_labels"),
+    [
+        ("even", ["S", "B", "A", "B", "A"]),
+        ("odd", ["S", "B", "A", "B", "A", "B"]),
+    ],
+)
+def test_exercise1_rewrites_entire_path(
+    parity: str, expected_labels: list[str]
+) -> None:
+    host, final = apply_dpo(_load(f"exercise1_{parity}"))
+    assert sorted(node["label"] for node in host["nodes"]) == [
+        *(["A"] * (len(expected_labels) - 1)),
+        "S",
+    ]
+    assert final["status"] == "applied"
+    graph = final["result_graph"]
+    labels = {node["id"]: node["label"] for node in graph["nodes"]}
+    edges = _edges(graph)
+    successors = dict(edges.values())
+    assert len(labels) == len(expected_labels)
+    assert len(edges) == len(successors) == len(expected_labels) - 1
+    path = ["s"]
+    for _ in edges:
+        path.append(successors[path[-1]])
+    assert len(set(path)) == len(path)
+    assert path[2:5:2] == ["a2", "a4"]
+    assert [labels[node] for node in path] == expected_labels
 
 
 @pytest.mark.parametrize(("name", "total", "applicable"), EXPECTED_SEARCH)

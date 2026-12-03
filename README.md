@@ -66,7 +66,7 @@ Odrzucone usunięcie wierzchołka B: krawędź `bc` pozostałaby bez końca. Dru
 
 ## Gotowe przykłady
 
-W katalogu `examples/` jest 31 przykładów dostępnych z listy w UI. [Pełny katalog przykładów](PRZYKLADY.md) opisuje każdy plik: regułę, zawartość K, liczbę dopasowań oraz elementy zachowywane, usuwane i dodawane dla zapisanego `match`.
+W katalogu `examples/` są 33 przykłady dostępne z listy w UI. [Pełny katalog przykładów](PRZYKLADY.md) opisuje każdy plik: regułę, zawartość K, liczbę dopasowań oraz elementy zachowywane, usuwane i dodawane dla zapisanego `match`.
 
 Po dodaniu plików przy już otwartej aplikacji odśwież stronę. Wybierz przykład z listy albo uruchom go przez CLI:
 
