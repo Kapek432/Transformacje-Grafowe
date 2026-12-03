@@ -1,0 +1,122 @@
+{
+  "graph": {
+    "nodes": [
+      {"id": "RI_0", "label": "RI_0"},
+      {"id": "RN_1", "label": "RN_1"},
+      {"id": "RS_2", "label": "RS_2"},
+      {"id": "RS_3", "label": "RS_3"},
+      {"id": "RS_4", "label": "RS_4"}
+    ],
+    "edges": [
+      {"id": "in", "source": "RI_0", "target": "RN_1"},
+      {"id": "linked_2", "source": "RN_1", "target": "RS_2"},
+      {"id": "linked_3", "source": "RN_1", "target": "RS_3"},
+      {"id": "linked_4", "source": "RN_1", "target": "RS_4"},
+      {"id": "rord_23", "source": "RS_2", "target": "RS_3"},
+      {"id": "rord_34", "source": "RS_3", "target": "RS_4"}
+    ]
+  },
+  "rule": {
+    "L": {
+      "nodes": [
+        {"id": "RN_1", "label": "RN_1"},
+        {"id": "RS_2", "label": "RS_2"},
+        {"id": "RS_3", "label": "RS_3"},
+        {"id": "RS_4", "label": "RS_4"}
+      ],
+      "edges": [
+        {"id": "linked_2", "source": "RN_1", "target": "RS_2"},
+        {"id": "linked_3", "source": "RN_1", "target": "RS_3"},
+        {"id": "linked_4", "source": "RN_1", "target": "RS_4"},
+        {"id": "rord_23", "source": "RS_2", "target": "RS_3"},
+        {"id": "rord_34", "source": "RS_3", "target": "RS_4"}
+      ]
+    },
+    "K": {
+      "nodes": [
+        {"id": "RN_1", "label": "RN_1"},
+        {"id": "RS_2", "label": "RS_2"},
+        {"id": "RS_4", "label": "RS_4"}
+      ],
+      "edges": [
+        {"id": "linked_2", "source": "RN_1", "target": "RS_2"},
+        {"id": "linked_4", "source": "RN_1", "target": "RS_4"}
+      ]
+    },
+    "R": {
+      "nodes": [
+        {"id": "RN_1", "label": "RN_1"},
+        {"id": "RS_2", "label": "RS_2"},
+        {"id": "RS_4", "label": "RS_4"}
+      ],
+      "edges": [
+        {"id": "linked_2", "source": "RN_1", "target": "RS_2"},
+        {"id": "linked_4", "source": "RN_1", "target": "RS_4"},
+        {"id": "rord_24", "source": "RS_2", "target": "RS_4"}
+      ]
+    },
+    "l": {
+      "nodes": {
+        "RN_1": "RN_1",
+        "RS_2": "RS_2",
+        "RS_4": "RS_4"
+      },
+      "edges": {
+        "linked_2": "linked_2",
+        "linked_4": "linked_4"
+      }
+    },
+    "r": {
+      "nodes": {
+        "RN_1": "RN_1",
+        "RS_2": "RS_2",
+        "RS_4": "RS_4"
+      },
+      "edges": {
+        "linked_2": "linked_2",
+        "linked_4": "linked_4"
+      }
+    },
+    "match_labels": true
+  },
+  "match": {
+    "nodes": {
+      "RN_1": "RN_1",
+      "RS_2": "RS_2",
+      "RS_3": "RS_3",
+      "RS_4": "RS_4"
+    },
+    "edges": {
+      "linked_2": "linked_2",
+      "linked_3": "linked_3",
+      "linked_4": "linked_4",
+      "rord_23": "rord_23",
+      "rord_34": "rord_34"
+    }
+  },
+  "layout": {
+    "G": {
+      "RI_0": {"x": 0, "y": 120},
+      "RN_1": {"x": 145, "y": 120},
+      "RS_2": {"x": 315, "y": 0},
+      "RS_3": {"x": 480, "y": 120},
+      "RS_4": {"x": 650, "y": 230}
+    },
+    "L": {
+      "RN_1": {"x": 145, "y": 120},
+      "RS_2": {"x": 315, "y": 0},
+      "RS_3": {"x": 480, "y": 120},
+      "RS_4": {"x": 650, "y": 230}
+    },
+    "K": {
+      "RN_1": {"x": 145, "y": 120},
+      "RS_2": {"x": 315, "y": 0},
+      "RS_4": {"x": 650, "y": 230}
+    },
+    "R": {
+      "RN_1": {"x": 145, "y": 120},
+      "RS_2": {"x": 315, "y": 0},
+      "RS_4": {"x": 650, "y": 230}
+    }
+  }
+}

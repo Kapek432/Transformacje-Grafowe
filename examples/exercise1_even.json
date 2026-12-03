@@ -1,272 +1,97 @@
 {
   "graph": {
     "nodes": [
-      {
-        "id": "s",
-        "label": "S"
-      },
-      {
-        "id": "a1",
-        "label": "A"
-      },
-      {
-        "id": "a2",
-        "label": "A"
-      },
-      {
-        "id": "a3",
-        "label": "A"
-      },
-      {
-        "id": "a4",
-        "label": "A"
-      }
+      {"id": "s", "label": "S"},
+      {"id": "a1", "label": "A"},
+      {"id": "a2", "label": "A"},
+      {"id": "a3", "label": "A"},
+      {"id": "a4", "label": "A"}
     ],
     "edges": [
-      {
-        "id": "e1",
-        "source": "s",
-        "target": "a1"
-      },
-      {
-        "id": "e2",
-        "source": "a1",
-        "target": "a2"
-      },
-      {
-        "id": "e3",
-        "source": "a2",
-        "target": "a3"
-      },
-      {
-        "id": "e4",
-        "source": "a3",
-        "target": "a4"
-      }
+      {"id": "e1", "source": "s", "target": "a1"},
+      {"id": "e2", "source": "a1", "target": "a2"},
+      {"id": "e3", "source": "a2", "target": "a3"},
+      {"id": "e4", "source": "a3", "target": "a4"}
     ]
   },
   "rule": {
     "L": {
       "nodes": [
-        {
-          "id": "s",
-          "label": "S"
-        },
-        {
-          "id": "a1",
-          "label": "A"
-        },
-        {
-          "id": "a2",
-          "label": "A"
-        },
-        {
-          "id": "a3",
-          "label": "A"
-        },
-        {
-          "id": "a4",
-          "label": "A"
-        }
+        {"id": "s", "label": "S"},
+        {"id": "x", "label": "A"},
+        {"id": "y", "label": "A"}
       ],
       "edges": [
-        {
-          "id": "e1",
-          "source": "s",
-          "target": "a1"
-        },
-        {
-          "id": "e2",
-          "source": "a1",
-          "target": "a2"
-        },
-        {
-          "id": "e3",
-          "source": "a2",
-          "target": "a3"
-        },
-        {
-          "id": "e4",
-          "source": "a3",
-          "target": "a4"
-        }
+        {"id": "sx", "source": "s", "target": "x"},
+        {"id": "xy", "source": "x", "target": "y"}
       ]
     },
     "K": {
       "nodes": [
-        {
-          "id": "s",
-          "label": "S"
-        },
-        {
-          "id": "a2",
-          "label": "A"
-        },
-        {
-          "id": "a4",
-          "label": "A"
-        }
+        {"id": "s", "label": "S"},
+        {"id": "y", "label": "A"}
       ],
       "edges": []
     },
     "R": {
       "nodes": [
-        {
-          "id": "s",
-          "label": "S"
-        },
-        {
-          "id": "b1",
-          "label": "B"
-        },
-        {
-          "id": "a2",
-          "label": "A"
-        },
-        {
-          "id": "b3",
-          "label": "B"
-        },
-        {
-          "id": "a4",
-          "label": "A"
-        }
+        {"id": "s", "label": "S"},
+        {"id": "new", "label": "B"},
+        {"id": "y", "label": "A"}
       ],
       "edges": [
-        {
-          "id": "f1",
-          "source": "s",
-          "target": "b1"
-        },
-        {
-          "id": "f2",
-          "source": "b1",
-          "target": "a2"
-        },
-        {
-          "id": "f3",
-          "source": "a2",
-          "target": "b3"
-        },
-        {
-          "id": "f4",
-          "source": "b3",
-          "target": "a4"
-        }
+        {"id": "sb", "source": "s", "target": "new"},
+        {"id": "by", "source": "new", "target": "y"}
       ]
     },
     "l": {
       "nodes": {
         "s": "s",
-        "a2": "a2",
-        "a4": "a4"
+        "y": "y"
       },
       "edges": {}
     },
     "r": {
       "nodes": {
         "s": "s",
-        "a2": "a2",
-        "a4": "a4"
+        "y": "y"
       },
       "edges": {}
-    }
+    },
+    "match_labels": true
   },
   "match": {
     "nodes": {
       "s": "s",
-      "a1": "a1",
-      "a2": "a2",
-      "a3": "a3",
-      "a4": "a4"
+      "x": "a1",
+      "y": "a2"
     },
     "edges": {
-      "e1": "e1",
-      "e2": "e2",
-      "e3": "e3",
-      "e4": "e4"
+      "sx": "e1",
+      "xy": "e2"
     }
   },
   "layout": {
     "G": {
-      "s": {
-        "x": 0,
-        "y": 0
-      },
-      "a1": {
-        "x": 140,
-        "y": 0
-      },
-      "a2": {
-        "x": 280,
-        "y": 0
-      },
-      "a3": {
-        "x": 420,
-        "y": 0
-      },
-      "a4": {
-        "x": 560,
-        "y": 0
-      }
+      "s": {"x": 0, "y": 0},
+      "a1": {"x": 140, "y": 0},
+      "a2": {"x": 280, "y": 0},
+      "a3": {"x": 420, "y": 0},
+      "a4": {"x": 560, "y": 0}
     },
     "L": {
-      "s": {
-        "x": 0,
-        "y": 0
-      },
-      "a1": {
-        "x": 140,
-        "y": 0
-      },
-      "a2": {
-        "x": 280,
-        "y": 0
-      },
-      "a3": {
-        "x": 420,
-        "y": 0
-      },
-      "a4": {
-        "x": 560,
-        "y": 0
-      }
+      "s": {"x": 0, "y": 0},
+      "x": {"x": 140, "y": 0},
+      "y": {"x": 280, "y": 0}
     },
     "K": {
-      "s": {
-        "x": 0,
-        "y": 0
-      },
-      "a2": {
-        "x": 280,
-        "y": 0
-      },
-      "a4": {
-        "x": 560,
-        "y": 0
-      }
+      "s": {"x": 0, "y": 0},
+      "y": {"x": 140, "y": 0}
     },
     "R": {
-      "s": {
-        "x": 0,
-        "y": 0
-      },
-      "b1": {
-        "x": 140,
-        "y": 0
-      },
-      "a2": {
-        "x": 280,
-        "y": 0
-      },
-      "b3": {
-        "x": 420,
-        "y": 0
-      },
-      "a4": {
-        "x": 560,
-        "y": 0
-      }
+      "s": {"x": 0, "y": 0},
+      "new": {"x": 140, "y": 0},
+      "y": {"x": 280, "y": 0}
     }
   }
 }

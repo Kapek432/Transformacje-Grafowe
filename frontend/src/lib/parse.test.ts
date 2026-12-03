@@ -19,6 +19,12 @@ describe("parseDocument", () => {
     expect(() => parseDocument("{")).toThrow(/^Niepoprawny JSON/);
   });
 
+  it("preserves the rule's optional label matching flag", () => {
+    const rule = { L: graph, K: graph, R: graph };
+    expect(parseDocument(JSON.stringify({ graph, rule: { ...rule, match_labels: true } })).rule.match_labels).toBe(true);
+    expect(() => parseDocument(JSON.stringify({ graph, rule: { ...rule, match_labels: "true" } }))).toThrow("rule.match_labels");
+  });
+
   it("rejects malformed graph elements", () => {
     const badEdges = JSON.stringify({ graph: { nodes: [], edges: [null] }, rule: { L: graph, R: graph } });
     const badNodes = JSON.stringify({ graph: { nodes: [1], edges: [] }, rule: { L: graph, R: graph } });

@@ -15,6 +15,7 @@ export type DocumentAction =
   | { type: "setPositions"; name: GraphName; positions: Record<string, Position> }
   | { type: "renameElement"; name: GraphName; kind: "node" | "edge"; from: string; to: string }
   | { type: "setMorphism"; side: "l" | "r"; mapping: MatchData }
+  | { type: "setMatchLabels"; enabled: boolean }
   | { type: "setMatch"; match: MatchData | undefined };
 
 export function emptyDocument(): DpoDocument {
@@ -49,8 +50,9 @@ export function documentReducer(state: DpoDocument, action: DocumentAction): Dpo
         : state.layout;
       const previous = graphByName(state, action.name);
       const structureChanged = JSON.stringify([previous.nodes.map((node) => node.id), previous.edges]) !== JSON.stringify([action.graph.nodes.map((node) => node.id), action.graph.edges]);
-      // Display-only label edits do not invalidate a structural match.
-      const base: DpoDocument = { ...state, layout, match: structureChanged ? undefined : state.match };
+      const labelsChanged = state.rule.match_labels && (action.name === "G" || action.name === "L") &&
+        previous.nodes.some((node, index) => node.label !== action.graph.nodes[index]?.label);
+      const base: DpoDocument = { ...state, layout, match: structureChanged || labelsChanged ? undefined : state.match };
       if (action.name === "G") return { ...base, graph: action.graph };
       const rule = {...state.rule, [action.name]: action.graph};
       if (action.name === "K") {
@@ -88,6 +90,8 @@ export function documentReducer(state: DpoDocument, action: DocumentAction): Dpo
     }
     case "setMorphism":
       return {...state, match: undefined, rule: {...state.rule, [action.side]: action.mapping}};
+    case "setMatchLabels":
+      return { ...state, match: undefined, rule: { ...state.rule, match_labels: action.enabled } };
     case "setMatch":
       return { ...state, match: action.match };
   }

@@ -30,7 +30,7 @@ export interface MatchData {
 
 export interface DpoDocument {
   graph: GraphData;
-  rule: { L: GraphData; K: GraphData; R: GraphData; l?: MatchData; r?: MatchData };
+  rule: { L: GraphData; K: GraphData; R: GraphData; l?: MatchData; r?: MatchData; match_labels?: boolean };
   match?: MatchData;
   layout?: Layout;
 }
@@ -43,6 +43,7 @@ export interface MatchInfo extends MatchData {
 export interface MatchesResponse {
   matches: MatchInfo[];
   truncated: boolean;
+  match_labels?: boolean;
 }
 
 export interface IdSets {

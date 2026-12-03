@@ -39,7 +39,7 @@ def dangling_edge(host: Graph, rule: Rule, match: Match) -> str | None:
 
 
 class _Search:
-    def __init__(self, host: Graph, left: Graph) -> None:
+    def __init__(self, host: Graph, left: Graph, match_labels: bool) -> None:
         self.left = left
         degree = dict.fromkeys(left.nodes, 0)
         for source, target in left.edges.values():
@@ -52,7 +52,14 @@ class _Search:
         for edge_id, (source, target) in left.edges.items():
             group = max(position[source], position[target])
             self.edge_groups[group].append((edge_id, source, target))
-        self.host_nodes = host.nodes
+        self.candidates: dict[str, tuple[str, ...] | list[str]] = dict.fromkeys(
+            left.nodes, host.nodes
+        )
+        if match_labels:
+            by_label: dict[str, list[str]] = defaultdict(list)
+            for candidate in host.nodes:
+                by_label[host.label(candidate)].append(candidate)
+            self.candidates = {node: by_label[left.label(node)] for node in left.nodes}
         self.parallel: dict[tuple[str, str], list[str]] = defaultdict(list)
         for edge_id, ends in host.edges.items():
             self.parallel[ends].append(edge_id)
@@ -71,7 +78,7 @@ class _Search:
             return
         node = self.order[index]
         used = set(self.nodes.values())
-        for candidate in self.host_nodes:
+        for candidate in self.candidates[node]:
             if candidate not in used:
                 self.nodes[node] = candidate
                 yield from self._assign_edges(index, 0)
@@ -92,15 +99,18 @@ class _Search:
                 del self.edges[edge_id]
 
 
-def find_matches(host: Graph, left: Graph, limit: int = 200) -> list[Match]:
+def find_matches(
+    host: Graph, left: Graph, limit: int = 200, *, match_labels: bool = False
+) -> list[Match]:
     """Find injective matches of L in G that preserve edge directions.
 
     Args:
         host: The graph G searched for copies of L.
         left: The left-hand side L of a rule.
         limit: The maximum number of returned matches.
+        match_labels: Require equal node labels in addition to the graph structure.
 
     Returns:
         Matches in a deterministic order that follows the order of G.
     """
-    return list(islice(_Search(host, left).matches(), limit))
+    return list(islice(_Search(host, left, match_labels).matches(), limit))

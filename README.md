@@ -39,6 +39,7 @@ Zakładka „Transformacja” wyszukuje wszystkie injektywne dopasowania L w G (
 3. „Ustaw według id” nadpisuje tylko wybrany morfizm, np. przypisuje K[a] do L[a]. Używaj go, gdy te same id istnieją po obu stronach. Nie tworzy grafów ani nie dopasowuje elementów według etykiety; przy różnych id wybierz obrazy ręcznie.
 4. Po usunięciu błędów przejdź do „Transformacja” i wybierz dopasowanie. Najedź na pozycję, aby zobaczyć jego obraz w G. Każda pozycja jest osobnym morfizmem, więc symetria może dawać kilka dopasowań tego samego fragmentu.
 5. Wybierz „Krok po kroku”, aby zobaczyć dopasowanie, przypomnienie K, usunięcie, graf D i dodanie nowych elementów. Panel K pojawia się tylko w drugim kroku. „Zapisz” zachowuje przykład, a „Pobierz wynik” eksportuje wybraną transformację lub jej odrzucenie.
+6. Kliknij „Użyj H jako następnego G”, aby przejść do kolejnego zastosowania. Program zachowa regułę i wyszuka dopasowania w nowym G. Pole „Wczytaj tylko regułę” pozwala podmienić produkcję bez zmiany bieżącego grafu.
 
 Praca nad frontendem z automatycznym przeładowaniem: `uv run dpo-ui --no-browser` w jednym terminalu i `npm run dev` w `frontend/` w drugim.
 
@@ -66,7 +67,7 @@ Odrzucone usunięcie wierzchołka B: krawędź `bc` pozostałaby bez końca. Dru
 
 ## Gotowe przykłady
 
-W katalogu `examples/` są 33 przykłady dostępne z listy w UI. [Pełny katalog przykładów](PRZYKLADY.md) opisuje każdy plik: regułę, zawartość K, liczbę dopasowań oraz elementy zachowywane, usuwane i dodawane dla zapisanego `match`.
+W katalogu `examples/` jest 37 przykładów dostępnych z listy w UI. [Pełny katalog przykładów](PRZYKLADY.md) opisuje każdy plik: regułę, zawartość K, liczbę dopasowań oraz elementy zachowywane, usuwane i dodawane dla zapisanego `match`.
 
 Po dodaniu plików przy już otwartej aplikacji odśwież stronę. Wybierz przykład z listy albo uruchom go przez CLI:
 
@@ -137,7 +138,7 @@ Wszystkie przykłady, edytor, API oraz pliki wejściowe i wynikowe używają teg
 }
 ```
 
-To dwa różne węzły z etykietą A. Krawędzie, `match`, pozycje w `layout` i morfizmy K korzystają wyłącznie z `id`. Etykiety nie ograniczają dopasowań. Pole `label` jest obowiązkowe, ale może zawierać pusty tekst. Zarówno id, jak i etykieta muszą być drukowalnym tekstem o długości do 32767 znaków; tylko id musi być niepuste i unikalne. Stare listy napisów w `nodes` i osobne `node_labels` są odrzucane, a wszystkie pliki w `examples/` zostały zmigrowane.
+To dwa różne węzły z etykietą A. Krawędzie, `match`, pozycje w `layout` i morfizmy K korzystają wyłącznie z `id`. Domyślnie dopasowania zależą wyłącznie od struktury. Opcja „Wymagaj zgodnych etykiet L i G” (`rule.match_labels: true`) dodatkowo wymaga równych etykiet sparowanych węzłów. Pole `label` jest obowiązkowe, ale może zawierać pusty tekst. Zarówno id, jak i etykieta muszą być drukowalnym tekstem o długości do 32767 znaków; tylko id musi być niepuste i unikalne. Stare listy napisów w `nodes` i osobne `node_labels` są odrzucane, a wszystkie pliki w `examples/` zostały zmigrowane.
 
 Przykład dostępny w UI jako `repeated_labels`:
 

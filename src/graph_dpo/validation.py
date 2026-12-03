@@ -149,7 +149,10 @@ def parse_rule_input(document: object) -> tuple[Graph, Rule]:
     left, interface, right = (_graph(rule.get(name), name) for name in ("L", "K", "R"))
     left_map = _rule_map(rule, "l", interface, left, "L")
     right_map = _rule_map(rule, "r", interface, right, "R")
-    return host, Rule(left, interface, right, left_map, right_map)
+    match_labels = rule.get("match_labels", False)
+    if not isinstance(match_labels, bool):
+        raise InputError("rule.match_labels musi mieć wartość true lub false.")
+    return host, Rule(left, interface, right, left_map, right_map, match_labels)
 
 
 def parse_input(document: object) -> tuple[Graph, Rule, Match]:
@@ -169,6 +172,12 @@ def parse_input(document: object) -> tuple[Graph, Rule, Match]:
     node_match = _mapping(
         match.get("nodes"), "match.nodes", set(rule.left.nodes), set(host.nodes)
     )
+    if rule.match_labels:
+        for source, target in node_match.items():
+            if rule.left.label(source) != host.label(target):
+                raise ValueError(
+                    f"Dopasowanie nie zachowuje etykiety węzła {source!r} z L."
+                )
     edge_match = _mapping(
         match.get("edges"), "match.edges", set(rule.left.edges), set(host.edges)
     )

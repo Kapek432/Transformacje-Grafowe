@@ -23,7 +23,11 @@ EXPECTED_EXAMPLES = [
     "edge_parallel_delete_rejected",
     "empty_interface_replace",
     "exercise1_even",
+    "exercise1_next",
     "exercise1_odd",
+    "exercise1_odd_finish",
+    "exercise2_bypass_rs3",
+    "exercise2_remove_rs4",
     "explicit_morphisms",
     "k_cycle_attachment",
     "k_disconnected_bridge",
@@ -70,6 +74,24 @@ def test_lists_and_reads_examples(client: TestClient) -> None:
     assert client.get("/api/examples/slide8").json() == _example("slide8")
     assert client.get("/api/examples/brak").status_code == 404
     assert client.get("/api/examples/zla.nazwa").status_code == 400
+
+
+def test_label_matching_filters_search_and_checks_manual_matches(
+    client: TestClient,
+) -> None:
+    document = _example("exercise1_even")
+    response = client.post("/api/matches", json=document)
+    assert response.status_code == 200
+    assert response.json()["match_labels"] is True
+    (match,) = response.json()["matches"]
+    assert match["nodes"] == {"s": "s", "x": "a1", "y": "a2"}
+    document["match"] = {
+        "nodes": {"s": "a1", "x": "a2", "y": "a3"},
+        "edges": {"sx": "e2", "xy": "e3"},
+    }
+    assert client.post("/api/apply", json=document).status_code == 422
+    del document["rule"]["match_labels"]
+    assert client.post("/api/apply", json=document).status_code == 200
 
 
 def test_saves_example_without_silent_overwrite(

@@ -26,7 +26,11 @@ EXPECTED_SEARCH = [
     ("edge_parallel_delete", 2, 2),
     ("edge_parallel_delete_rejected", 2, 0),
     ("exercise1_even", 1, 1),
+    ("exercise1_next", 1, 1),
     ("exercise1_odd", 1, 1),
+    ("exercise1_odd_finish", 1, 1),
+    ("exercise2_bypass_rs3", 1, 1),
+    ("exercise2_remove_rs4", 1, 1),
     ("k_cycle_attachment", 2, 1),
     ("k_disconnected_bridge", 8, 8),
     ("k_loop_preserved", 1, 1),
@@ -56,16 +60,37 @@ def _edges(graph: dict[str, Any]) -> dict[str, tuple[str, str]]:
         ("odd", ["S", "B", "A", "B", "A", "B"]),
     ],
 )
-def test_exercise1_rewrites_entire_path(
+def test_exercise1_advances_one_occurrence_at_a_time(
     parity: str, expected_labels: list[str]
 ) -> None:
-    host, final = apply_dpo(_load(f"exercise1_{parity}"))
-    assert sorted(node["label"] for node in host["nodes"]) == [
-        *(["A"] * (len(expected_labels) - 1)),
-        "S",
-    ]
-    assert final["status"] == "applied"
-    graph = final["result_graph"]
+    start = _load(f"exercise1_{parity}")
+    graph = start["graph"]
+    productions = [start["rule"], _load("exercise1_next")["rule"]]
+    if parity == "odd":
+        productions.append(_load("exercise1_odd_finish")["rule"])
+    for step, production in enumerate(productions, start=1):
+        document = {"graph": graph, "rule": production}
+        host, rule = parse_rule_input(document)
+        (match,) = find_matches(host, rule.left, match_labels=rule.match_labels)
+        assert match.nodes["x"] == f"a{2 * step - 1}"
+        _, result = apply_dpo(
+            {**document, "match": {"nodes": match.nodes, "edges": match.edges}}
+        )
+        assert result["status"] == "applied"
+        graph = result["result_graph"]
+        nodes = graph["nodes"]
+        assert sum(node["label"] == "B" for node in nodes) == step
+        assert (
+            sum(node["label"] == "A" for node in nodes)
+            == len(expected_labels) - 1 - step
+        )
+        assert all(a != b for a, b in _edges(graph).values())
+    for production in [
+        _load("exercise1_next")["rule"],
+        _load("exercise1_odd_finish")["rule"],
+    ]:
+        host, rule = parse_rule_input({"graph": graph, "rule": production})
+        assert find_matches(host, rule.left, match_labels=rule.match_labels) == []
     labels = {node["id"]: node["label"] for node in graph["nodes"]}
     edges = _edges(graph)
     successors = dict(edges.values())
@@ -82,7 +107,7 @@ def test_exercise1_rewrites_entire_path(
 @pytest.mark.parametrize(("name", "total", "applicable"), EXPECTED_SEARCH)
 def test_complex_example_match_counts(name: str, total: int, applicable: int) -> None:
     host, rule = parse_rule_input(_load(name))
-    matches = find_matches(host, rule.left)
+    matches = find_matches(host, rule.left, match_labels=rule.match_labels)
 
     assert len(matches) == total
     assert (
@@ -95,7 +120,7 @@ def test_every_discovered_match_preserves_context(name: str) -> None:
     document = _load(name)
     original = copy.deepcopy(document)
     host, rule = parse_rule_input(document)
-    matches = find_matches(host, rule.left)
+    matches = find_matches(host, rule.left, match_labels=rule.match_labels)
     if name == "cycle_no_match":
         assert matches == []
         assert "match" not in document
@@ -162,6 +187,14 @@ def test_every_discovered_match_preserves_context(name: str) -> None:
 @pytest.mark.parametrize(
     ("name", "removed_nodes", "removed_edges", "added_nodes", "added_edges"),
     [
+        (
+            "exercise2_bypass_rs3",
+            {"RS_3"},
+            {"linked_3", "rord_23", "rord_34"},
+            set(),
+            {"rord_24": ("RS_2", "RS_4")},
+        ),
+        ("exercise2_remove_rs4", {"RS_4"}, {"linked_4", "rord_34"}, set(), {}),
         ("pipeline_bypass", {"B"}, {"ab", "bc"}, set(), {"bypass": ("A", "C")}),
         (
             "diamond_expand",

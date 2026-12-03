@@ -1,0 +1,115 @@
+{
+  "graph": {
+    "nodes": [
+      {"id": "s", "label": "S"},
+      {"id": "a2", "label": "A"},
+      {"id": "a3", "label": "A"},
+      {"id": "a4", "label": "A"},
+      {"id": "new", "label": "B"}
+    ],
+    "edges": [
+      {"id": "e3", "source": "a2", "target": "a3"},
+      {"id": "e4", "source": "a3", "target": "a4"},
+      {"id": "sb", "source": "s", "target": "new"},
+      {"id": "by", "source": "new", "target": "a2"}
+    ]
+  },
+  "rule": {
+    "L": {
+      "nodes": [
+        {"id": "p", "label": "B"},
+        {"id": "a", "label": "A"},
+        {"id": "x", "label": "A"},
+        {"id": "y", "label": "A"}
+      ],
+      "edges": [
+        {"id": "pa", "source": "p", "target": "a"},
+        {"id": "ax", "source": "a", "target": "x"},
+        {"id": "xy", "source": "x", "target": "y"}
+      ]
+    },
+    "K": {
+      "nodes": [
+        {"id": "p", "label": "B"},
+        {"id": "a", "label": "A"},
+        {"id": "y", "label": "A"}
+      ],
+      "edges": [
+        {"id": "pa", "source": "p", "target": "a"}
+      ]
+    },
+    "R": {
+      "nodes": [
+        {"id": "p", "label": "B"},
+        {"id": "a", "label": "A"},
+        {"id": "new", "label": "B"},
+        {"id": "y", "label": "A"}
+      ],
+      "edges": [
+        {"id": "pa", "source": "p", "target": "a"},
+        {"id": "ab", "source": "a", "target": "new"},
+        {"id": "by", "source": "new", "target": "y"}
+      ]
+    },
+    "l": {
+      "nodes": {
+        "p": "p",
+        "a": "a",
+        "y": "y"
+      },
+      "edges": {
+        "pa": "pa"
+      }
+    },
+    "r": {
+      "nodes": {
+        "p": "p",
+        "a": "a",
+        "y": "y"
+      },
+      "edges": {
+        "pa": "pa"
+      }
+    },
+    "match_labels": true
+  },
+  "match": {
+    "nodes": {
+      "p": "new",
+      "a": "a2",
+      "x": "a3",
+      "y": "a4"
+    },
+    "edges": {
+      "pa": "by",
+      "ax": "e3",
+      "xy": "e4"
+    }
+  },
+  "layout": {
+    "G": {
+      "s": {"x": 0, "y": 0},
+      "new": {"x": 140, "y": 0},
+      "a2": {"x": 280, "y": 0},
+      "a3": {"x": 420, "y": 0},
+      "a4": {"x": 560, "y": 0}
+    },
+    "L": {
+      "p": {"x": 0, "y": 0},
+      "a": {"x": 140, "y": 0},
+      "x": {"x": 280, "y": 0},
+      "y": {"x": 420, "y": 0}
+    },
+    "K": {
+      "p": {"x": 0, "y": 0},
+      "a": {"x": 140, "y": 0},
+      "y": {"x": 280, "y": 0}
+    },
+    "R": {
+      "p": {"x": 0, "y": 0},
+      "a": {"x": 140, "y": 0},
+      "new": {"x": 280, "y": 0},
+      "y": {"x": 420, "y": 0}
+    }
+  }
+}

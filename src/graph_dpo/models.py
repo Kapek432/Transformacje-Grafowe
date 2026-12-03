@@ -26,13 +26,13 @@ class Graph:
     edges: dict[str, tuple[str, str]]
     labels: dict[str, str] = field(default_factory=dict)
 
+    def label(self, node: str) -> str:
+        return self.labels.get(node, node)
+
     def as_json(self) -> GraphData:
         """Return the graph in the shared input and output format."""
         data: GraphData = {
-            "nodes": [
-                {"id": node, "label": self.labels.get(node, node)}
-                for node in self.nodes
-            ],
+            "nodes": [{"id": node, "label": self.label(node)} for node in self.nodes],
             "edges": [
                 {"id": edge_id, "source": source, "target": target}
                 for edge_id, (source, target) in self.edges.items()
@@ -54,6 +54,7 @@ class Rule:
     right: Graph
     left_map: Match
     right_map: Match
+    match_labels: bool = False
 
 
 class Applied(TypedDict):

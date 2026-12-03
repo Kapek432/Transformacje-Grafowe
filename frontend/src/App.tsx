@@ -84,7 +84,17 @@ export default function App() {
             <EditorTab doc={doc} dispatch={dispatch} dark={dark} fitKey={String(fitKey)} />
           </Tabs.Panel>
           <Tabs.Panel value="transform">
-            <TransformTab doc={doc} dispatch={dispatch} dark={dark} />
+            <TransformTab
+              key={fitKey}
+              doc={doc}
+              dispatch={dispatch}
+              examples={examples}
+              onUpdate={(next) => {
+                dispatch({ type: "load", document: next });
+                setCurrent(null);
+              }}
+              dark={dark}
+            />
           </Tabs.Panel>
         </Tabs>
       </AppShell.Main>

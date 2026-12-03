@@ -4,7 +4,7 @@ Poprawne przykłady z `examples/` są dostępne z listy w UI. Osobny, celowo bł
 
 L, K i R są niezależnymi grafami z jawnymi morfizmami l: K → L oraz r: K → R. K opisuje zachowywany fragment, usuwamy elementy L spoza l(K), a dodajemy elementy R spoza r(K). Id wynikowych elementów zachowanych pochodzą z G; id nowych elementów mogą dostać sufiks przy kolizji nazw.
 
-Przykład `slide8` nawiązuje do materiałów „SPO I DPO”; `slide8_rejected` jest jego wariantem. Przykłady `exercise1_*` przedstawiają ćwiczenie 1 ze zdjęcia z zajęć. Pozostałe przykłady są autorskimi scenariuszami testowymi.
+Przykład `slide8` nawiązuje do materiałów „SPO I DPO”; `slide8_rejected` jest jego wariantem. Przykłady `exercise1_*` i `exercise2_*` przedstawiają ćwiczenia 1 i 2 ze zdjęć z zajęć. Pozostałe przykłady są autorskimi scenariuszami testowymi.
 
 Uruchomienie przykładu przez CLI: `uv run python dpo.py examples/<nazwa>.json --output-dir wynik/<nazwa>`. Kod wyjścia: `0` dla zastosowania, `3` dla odrzucenia, `1` dla błędu wejścia. Wyjątek `cycle_no_match` opisano osobno.
 
@@ -58,10 +58,20 @@ K jest pusty, chociaż w L i R występuje to samo id `x`. Węzeł G zostaje usun
 
 ## Ćwiczenie 1 - parzysta i nieparzysta liczba A
 
-W obu przykładach L obejmuje całą ścieżkę wejściową. K zachowuje `S` oraz drugie i czwarte `A`. Jedno zastosowanie reguły zastępuje `A` na nieparzystych pozycjach nowymi węzłami `B` i odtwarza krawędzie ścieżki.
+Wejściem jest zwykła ścieżka `S → A → A → …`. Produkcje ćwiczenia wymagają zgodnych etykiet w L i G. Każde zastosowanie zamienia dokładnie jedno `A` na `B`. K zachowuje sąsiednie węzły i te krawędzie, które nie dotykają zastępowanego węzła.
 
-- [exercise1_even](examples/exercise1_even.json) ma cztery węzły `A` na wejściu. `S → A → A → A → A` daje `S → B → A → B → A`.
-- [exercise1_odd](examples/exercise1_odd.json) ma pięć węzłów `A` na wejściu. `S → A → A → A → A → A` daje `S → B → A → B → A → B`.
+1. Wybierz [exercise1_even](examples/exercise1_even.json) dla czterech `A` albo [exercise1_odd](examples/exercise1_odd.json) dla pięciu `A`. W zakładce „Transformacja” zobaczysz pierwszą zamianę `S → A → A` w `S → B → A`. Kliknij „Użyj H jako następnego G”.
+2. W polu „Wczytaj tylko regułę” wybierz [exercise1_next](examples/exercise1_next.json). Produkcja zamienia `B → A → A → A` w `B → A → B → A`. Na dłuższych ścieżkach możesz ją powtarzać, klikając „Użyj H jako następnego G”. Przy czterech `A` wynik to `S → B → A → B → A`.
+3. Przy pięciu `A` przenieś drugi wynik do G i wczytaj tylko regułę [exercise1_odd_finish](examples/exercise1_odd_finish.json). Zamienia końcowe `B → A → A` w `B → A → B` i daje `S → B → A → B → A → B`. Jeśli za usuwanym `A` jest kolejna krawędź, warunek wiszącej krawędzi blokuje to zakończenie.
+
+Przykłady `exercise1_next` i `exercise1_odd_finish` można też otworzyć osobno, aby obejrzeć wybrany etap.
+
+## Ćwiczenie 2 - usuwanie węzłów w DPO
+
+Oba przykłady zaczynają od tego samego grafu G z pięcioma węzłami i sześcioma krawędziami. `RI_0` prowadzi do `RN_1`, który jest połączony z `RS_2`, `RS_3` i `RS_4`. Krawędzie `rord` tworzą ścieżkę `RS_2 → RS_3 → RS_4`. Każda produkcja ma jedno dozwolone dopasowanie. Ich L zawiera wszystkie krawędzie stykające się z usuwanym węzłem.
+
+- [exercise2_remove_rs4](examples/exercise2_remove_rs4.json) usuwa `RS_4` wraz z `linked_4: RN_1 → RS_4` i `rord_34: RS_3 → RS_4`. K zachowuje `RN_1 → RS_3`. Grafy D i H są identyczne.
+- [exercise2_bypass_rs3](examples/exercise2_bypass_rs3.json) usuwa `RS_3` i trzy krawędzie: `linked_3`, `rord_23` i `rord_34`. K zachowuje połączenia `RN_1 → RS_2` i `RN_1 → RS_4`. R dodaje `rord_24: RS_2 → RS_4`, więc w H ponownie jest ścieżka `rord` między pozostałymi węzłami `RS`.
 
 ## [explicit_morphisms](examples/explicit_morphisms.json)
 

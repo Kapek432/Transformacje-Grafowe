@@ -62,9 +62,19 @@ export function parseDocument(text: string): DpoDocument {
     throw new Error("Pole rule musi zawierać grafy L i R z listami nodes i edges.");
   }
   if (!isGraph(rule.K)) throw new Error("Pole rule.K musi zawierać osobny graf z listami nodes i edges.");
+  if (rule.match_labels !== undefined && typeof rule.match_labels !== "boolean") {
+    throw new Error("Pole rule.match_labels musi mieć wartość true lub false.");
+  }
   return {
     graph: doc.graph,
-    rule: { L: rule.L, K: rule.K as GraphData, R: rule.R, ...(rule.l === undefined ? {} : {l: parseMorphism(rule.l)}), ...(rule.r === undefined ? {} : {r: parseMorphism(rule.r)}) },
+    rule: {
+      L: rule.L,
+      K: rule.K,
+      R: rule.R,
+      ...(rule.l === undefined ? {} : { l: parseMorphism(rule.l) }),
+      ...(rule.r === undefined ? {} : { r: parseMorphism(rule.r) }),
+      ...(rule.match_labels === undefined ? {} : { match_labels: rule.match_labels }),
+    },
     match: parseMatch(doc.match),
     layout: parseLayout(doc.layout),
   };

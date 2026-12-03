@@ -1,4 +1,4 @@
-import { Alert, Card, Grid, Group, List, SegmentedControl, SimpleGrid, Stack, Text } from "@mantine/core";
+import { Alert, Card, Grid, Group, List, SegmentedControl, SimpleGrid, Stack, Switch, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { useMemo, useState, type Dispatch } from "react";
 import { graphByName, type DocumentAction } from "../lib/document";
@@ -128,7 +128,14 @@ export function EditorTab({ doc, dispatch, dark, fitKey }: Props) {
             <Legend items={["interface"]} />
           </Group>
           {canvas("G", "Graf G", 340)}
-          <Text fw={600}>Reguła L ← K → R</Text>
+          <Group justify="space-between">
+            <Text fw={600}>Reguła L ← K → R</Text>
+            <Switch
+              label="Wymagaj zgodnych etykiet L i G"
+              checked={doc.rule.match_labels ?? false}
+              onChange={(event) => dispatch({ type: "setMatchLabels", enabled: event.currentTarget.checked })}
+            />
+          </Group>
           <SimpleGrid cols={{ base: 1, md: 3 }}>
             {canvas("L", "Lewa strona L", 280)}
             {canvas("K", "Interfejs K (osobny graf)", 280)}

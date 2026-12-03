@@ -1,10 +1,10 @@
-import { Alert, Card, Grid, SegmentedControl, SimpleGrid, Stack, Text } from "@mantine/core";
+import { Alert, Button, Card, Grid, Group, SegmentedControl, Select, SimpleGrid, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { useEffect, useMemo, useRef, useState, type Dispatch } from "react";
 import { api } from "../api";
 import type { DocumentAction } from "../lib/document";
 import { danglingExplanation } from "../lib/explain";
-import { completeLayout } from "../lib/layout";
+import { transformationLayout } from "../lib/layout";
 import { matchIds, sameMatch } from "../lib/match";
 import { unionGraph } from "../lib/steps";
 import type { Highlight } from "../lib/toCytoscape";
@@ -18,6 +18,8 @@ import { StepAnimator } from "./StepAnimator";
 interface Props {
   doc: DpoDocument;
   dispatch: Dispatch<DocumentAction>;
+  examples: string[];
+  onUpdate: (doc: DpoDocument) => void;
   dark: boolean;
 }
 
@@ -41,16 +43,22 @@ function GraphPanel({ title, graph, positions, highlight, dark, fitKey }: PanelP
   );
 }
 
-export function TransformTab({ doc, dispatch, dark }: Props) {
+export function TransformTab({ doc, dispatch, examples, onUpdate, dark }: Props) {
   const [matches, setMatches] = useState<MatchesResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [hovered, setHovered] = useState<number | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [applied, setApplied] = useState<ApplyResponse | null>(null);
   const [view, setView] = useState("side");
-  const ruleKey = JSON.stringify([doc.graph, doc.rule]);
+  const [loadingRule, setLoadingRule] = useState(false);
   // Responses can arrive out of order, so only the latest apply request may update the view.
   const applyRequest = useRef(0);
+  const ruleRequest = useRef(0);
+  const previewNext = useRef(false);
+
+  useEffect(() => () => {
+    ruleRequest.current += 1;
+  }, []);
 
   const choose = (match: MatchInfo, index: number) => {
     const chosen: MatchData = { nodes: match.nodes, edges: match.edges };
@@ -72,7 +80,8 @@ export function TransformTab({ doc, dispatch, dark }: Props) {
 
   // Refetching only on graph or rule changes keeps setMatch and layout edits from triggering a loop.
   useEffect(() => {
-    applyRequest.current += 1;
+    const autoPreview = previewNext.current;
+    previewNext.current = false;
     setMatches(null);
     setSelected(null);
     setHovered(null);
@@ -87,18 +96,26 @@ export function TransformTab({ doc, dispatch, dark }: Props) {
       .findMatches({ graph: doc.graph, rule: doc.rule })
       .then((response) => {
         if (cancelled) return;
+        if (doc.rule.match_labels && response.match_labels !== true) {
+          dispatch({ type: "setMatch", match: undefined });
+          throw new Error("Serwer nie obsługuje dopasowania etykiet. Uruchom go ponownie z aktualnego projektu.");
+        }
         setMatches(response);
         const preset = doc.match ? response.matches.findIndex((m) => sameMatch(m, doc.match!)) : -1;
         if (preset >= 0) choose(response.matches[preset], preset);
         else if (doc.match) dispatch({ type: "setMatch", match: undefined });
+        else if (autoPreview && !response.truncated && response.matches.length === 1 && response.matches[0].applicable) {
+          choose(response.matches[0], 0);
+        }
       })
       .catch((exception) => {
         if (!cancelled) setError((exception as Error).message);
       });
     return () => {
       cancelled = true;
+      applyRequest.current += 1;
     };
-  }, [ruleKey]);
+  }, [doc.graph, doc.rule]);
 
   const active = hovered ?? selected;
   const activeMatch = active !== null ? matches?.matches[active] : undefined;
@@ -108,13 +125,50 @@ export function TransformTab({ doc, dispatch, dark }: Props) {
     () => (resultGraph ? unionGraph(doc.graph, resultGraph) : doc.graph),
     [doc.graph, resultGraph],
   );
-  const positions = useMemo(() => completeLayout(union, doc.layout?.G), [union, doc.layout]);
+  const positions = useMemo(
+    () => transformationLayout(doc.graph, resultGraph, doc.layout?.G),
+    [doc.graph, resultGraph, doc.layout?.G],
+  );
   const hostHighlight: Highlight = {
     matched: activeMatch ? matchIds(activeMatch) : undefined,
     removed: hovered === null ? applied?.removed : undefined,
     dangling: activeMatch?.dangling_edge ?? null,
   };
   const fitKey = String(selected);
+
+  const continueFromResult = () => {
+    if (!resultGraph) return;
+    const resultPositions = Object.fromEntries(resultGraph.nodes.map(({ id }) => [id, positions[id]]));
+    previewNext.current = true;
+    setApplied(null);
+    onUpdate({
+      ...doc,
+      graph: resultGraph,
+      match: undefined,
+      layout: { ...doc.layout, G: resultPositions },
+    });
+  };
+
+  const loadRule = async (name: string) => {
+    const request = ++ruleRequest.current;
+    setLoadingRule(true);
+    try {
+      const { rule, layout } = await api.readExample(name);
+      if (request !== ruleRequest.current) return;
+      previewNext.current = true;
+      onUpdate({
+        graph: doc.graph,
+        rule,
+        layout: { G: doc.layout?.G, L: layout?.L, K: layout?.K, R: layout?.R },
+      });
+    } catch (exception) {
+      if (request === ruleRequest.current) {
+        notifications.show({ color: "red", title: "Nie wczytano reguły", message: (exception as Error).message });
+      }
+    } finally {
+      if (request === ruleRequest.current) setLoadingRule(false);
+    }
+  };
 
   const sideBySide = (
     <SimpleGrid cols={{ base: 1, md: 3 }}>
@@ -143,20 +197,35 @@ export function TransformTab({ doc, dispatch, dark }: Props) {
           <Text fw={600} mb="xs">
             Dopasowania L w G
           </Text>
-          <MatchList response={matches} error={error} selected={selected} onHover={setHovered} onSelect={choose} />
+          <MatchList response={matches} error={error} selected={selected} matchLabels={doc.rule.match_labels} onHover={setHovered} onSelect={choose} />
         </Card>
       </Grid.Col>
       <Grid.Col span={{ base: 12, lg: 9 }}>
         <Stack gap="md">
-          <SegmentedControl
-            value={view}
-            onChange={setView}
-            data={[
-              { value: "side", label: "Obok siebie" },
-              { value: "steps", label: "Krok po kroku" },
-            ]}
-            w="fit-content"
-          />
+          <Group justify="space-between">
+            <SegmentedControl
+              value={view}
+              onChange={setView}
+              data={[
+                { value: "side", label: "Obok siebie" },
+                { value: "steps", label: "Krok po kroku" },
+              ]}
+            />
+            <Group gap="xs">
+              <Select
+                aria-label="Wczytaj tylko regułę z przykładu"
+                placeholder="Wczytaj tylko regułę…"
+                data={examples}
+                value={null}
+                searchable
+                disabled={loadingRule || examples.length === 0}
+                onChange={(name) => name && void loadRule(name)}
+              />
+              <Button disabled={!resultGraph || loadingRule} onClick={continueFromResult}>
+                Użyj H jako następnego G
+              </Button>
+            </Group>
+          </Group>
           <Legend items={["interface", "matched", "removed", "added"]} />
           {view === "side" ? (
             sideBySide

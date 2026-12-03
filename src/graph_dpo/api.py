@@ -112,10 +112,13 @@ def create_app(examples_dir: Path, static_dir: Path | None = None) -> FastAPI:
     @app.post("/api/matches")
     def matches(document: dict[str, Any]) -> dict[str, Any]:
         host, rule = parse_rule_input(document)
-        found = find_matches(host, rule.left, MATCH_LIMIT + 1)
+        found = find_matches(
+            host, rule.left, MATCH_LIMIT + 1, match_labels=rule.match_labels
+        )
         return {
             "matches": [_describe(host, rule, match) for match in found[:MATCH_LIMIT]],
             "truncated": len(found) > MATCH_LIMIT,
+            "match_labels": rule.match_labels,
         }
 
     @app.post("/api/apply")
